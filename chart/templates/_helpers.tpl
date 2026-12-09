@@ -131,3 +131,68 @@ trafficante
 {{- printf "%s/%s" $base $name -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+Validate the ICC single sign-on (OIDC) settings. When enabled, SSO is the only
+login method: it cannot be enabled together with GitHub or Google. ICC checks
+the same rules at startup; failing here stops a wrong setup before it is
+installed. See README-ENTERPRISE.md.
+*/}}
+{{- define "service.icc.sso.validate" -}}
+{{- $icc := .Values.services.icc -}}
+{{- $methods := $icc.login_methods | default (dict) -}}
+{{- $sso := $icc.sso | default (dict) -}}
+{{- if dig "enable" false $sso -}}
+{{- range $other := list "github" "google" -}}
+{{- if dig $other "enable" false $methods -}}
+{{- fail (printf "services.icc.sso cannot be enabled together with services.icc.login_methods.%s: SSO is the only login method" $other) -}}
+{{- end -}}
+{{- end -}}
+
+{{- $connectionId := dig "connection_id" "" $sso | toString -}}
+{{- if not $connectionId -}}
+{{- fail "services.icc.sso.connection_id is required when SSO is enabled" -}}
+{{- end -}}
+{{- if not (regexMatch "^[a-z0-9][a-z0-9_-]{0,63}$" $connectionId) -}}
+{{- fail (printf "services.icc.sso.connection_id must match ^[a-z0-9][a-z0-9_-]{0,63}$: lower-case letters, digits, \"-\" and \"_\", at most 64 characters (got %q)" $connectionId) -}}
+{{- end -}}
+
+{{- $issuer := dig "issuer" "" $sso | toString -}}
+{{- if not $issuer -}}
+{{- fail "services.icc.sso.issuer is required when SSO is enabled" -}}
+{{- end -}}
+{{- if not (hasPrefix "https://" $issuer) -}}
+{{- fail (printf "services.icc.sso.issuer must be an https URL (got %q)" $issuer) -}}
+{{- end -}}
+{{- if regexMatch "^https://login[.]microsoftonline[.]com/(common|organizations|consumers)(/|$)" (lower $issuer) -}}
+{{- fail (printf "services.icc.sso.issuer %s accepts users of any Entra tenant: use https://login.microsoftonline.com/<tenant id>/v2.0" $issuer) -}}
+{{- end -}}
+{{- with dig "discovery_url" "" $sso | toString -}}
+{{- if not (hasPrefix "https://" .) -}}
+{{- fail (printf "services.icc.sso.discovery_url must be an https URL (got %q)" .) -}}
+{{- end -}}
+{{- end -}}
+
+{{- if not (dig "client_id" "" $sso) -}}
+{{- fail "services.icc.sso.client_id is required when SSO is enabled" -}}
+{{- end -}}
+{{- $tokenAuthMethod := dig "token_auth_method" "" $sso | toString -}}
+{{- if $tokenAuthMethod -}}
+{{- if not (has $tokenAuthMethod (list "client_secret_basic" "client_secret_post" "none")) -}}
+{{- fail (printf "services.icc.sso.token_auth_method must be one of client_secret_basic, client_secret_post, none (got %q)" $tokenAuthMethod) -}}
+{{- end -}}
+{{- if and (ne $tokenAuthMethod "none") (not (dig "client_secret" "" $sso)) -}}
+{{- fail (printf "services.icc.sso.client_secret is required when token_auth_method is %s" $tokenAuthMethod) -}}
+{{- end -}}
+{{- end -}}
+
+{{- $requireVerifiedEmail := ne (dig "require_verified_email" true $sso | toString) "false" -}}
+{{- $emailClaim := dig "email_claim" "email" $sso | toString -}}
+{{- if and $requireVerifiedEmail (ne $emailClaim "email") -}}
+{{- fail (printf "services.icc.sso.email_claim %s cannot be verified: use email, or set require_verified_email to false" $emailClaim) -}}
+{{- end -}}
+{{- if and (not $requireVerifiedEmail) (dig "super_admin_emails" "" $sso) -}}
+{{- fail "services.icc.sso.super_admin_emails needs verified emails: name the first super-admin with super_admin_ids instead" -}}
+{{- end -}}
+{{- end -}}
+{{- end }}

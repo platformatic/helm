@@ -153,6 +153,26 @@ services:
         #client_secret: ""
         #valid_emails: ""
 
+    # Single sign-on through an OpenID Connect provider (Entra ID, Okta,
+    # Keycloak). When enabled it is the only login method: it cannot be
+    # enabled together with google or github. See README-ENTERPRISE.md
+    sso:
+      enable: false
+      #connection_id: "acme-entra"           # Required. Stable id of the connection
+      #issuer: ""                            # Required. https URL of a single issuer
+      #client_id: ""                         # Required
+      #client_secret: ""                     # Stored in the icc-sso Secret. Without it the client is public (PKCE only)
+      #scopes: "openid profile email"
+      #token_auth_method: ""                 # client_secret_basic | client_secret_post | none
+      #discovery_url: ""                     # https URL of the OpenID configuration, when ICC cannot reach the issuer at its public address
+      #username_claim: "preferred_username"
+      #email_claim: "email"
+      #require_verified_email: true
+      #super_admin_emails: ""                # Comma separated, verified emails
+      #super_admin_ids: ""                   # Comma separated, values of correlation.login_claim
+      #correlation:
+      #  login_claim: ""                     # Claim super_admin_ids is matched against. Default sub, oid on Entra ID
+
     # The URL that ICC will be accessed from
     # Some examples:
     #   https://icc.example.com
