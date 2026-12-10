@@ -59,6 +59,9 @@ jobs:
       - name: 'Invite users feature flag'
         run: bash test/invite-users.sh
 
+      - name: 'Single sign-on configuration'
+        run: bash test/sso.sh
+
       - name: 'Install kubeconform'
         run: |
           curl -sSL -o /tmp/kubeconform.tar.gz \

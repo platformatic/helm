@@ -159,6 +159,37 @@ Configure how the Intelligent Command Center can be accessed
 If no login method is enabled, Intelligent Command Center will still start but
 the dashboard will show a warning that no method was chosen.
 
+#### Single sign-on (OIDC)
+
+Log in through an OpenID Connect provider (Entra ID, Okta, Keycloak). When
+enabled, SSO is the only login method: it cannot be enabled together with
+Google or GitHub. Register `<public_url>/api/login/oidc/callback` as the
+redirect URI at the provider. The ICC documentation (`docs/oidc-login.md`)
+covers the provider requirements and the Entra ID setup.
+
+| Name | Description | Default Value | Required |
+| --- | --- | --- | --- |
+| `services.icc.sso.enable` | Enable the OIDC login | false | No |
+| `services.icc.sso.connection_id` | Stable id of the connection, e.g. `acme-entra`: lower-case letters, digits, `-` and `_` | "" | When enabled |
+| `services.icc.sso.issuer` | Issuer URL, `https`. On Entra ID, `https://login.microsoftonline.com/<tenant id>/v2.0` | "" | When enabled |
+| `services.icc.sso.client_id` | Client id | "" | When enabled |
+| `services.icc.sso.client_secret` | Client secret, stored in the `icc-sso` Secret. Without it the client is public (PKCE only) | "" | No |
+| `services.icc.sso.scopes` | Requested scopes | openid profile email | No |
+| `services.icc.sso.token_auth_method` | `client_secret_basic`, `client_secret_post` or `none` | client_secret_basic with a secret, none without | No |
+| `services.icc.sso.discovery_url` | `https` URL of the OpenID configuration, when ICC cannot reach the issuer at its public address. It must name the configured issuer | "" | No |
+| `services.icc.sso.username_claim` | Claim for the user name | preferred_username | No |
+| `services.icc.sso.email_claim` | Claim for the email. Only `email` while verification is required | email | No |
+| `services.icc.sso.require_verified_email` | `false` lets an unverified email claim a pending invitation | true | No |
+| `services.icc.sso.super_admin_emails` | First super-admins, by verified email, comma separated | "" | No |
+| `services.icc.sso.super_admin_ids` | First super-admins, by the value of `correlation.login_claim`, comma separated | "" | No |
+| `services.icc.sso.correlation.login_claim` | The claim `super_admin_ids` is matched against. Use `oid` on Entra ID | sub | No |
+
+With `sso.enable`, the chart refuses to render when a required value is
+missing, the issuer or discovery URL is not `https`, the issuer is a
+multi-tenant Entra endpoint (`common`, `organizations`, `consumers`), or the
+email settings cannot be verified (`email_claim` other than `email` with
+verification on, or `super_admin_emails` with verification off).
+
 ### Machinist
 
 | Name | Description | Default Value | Required |

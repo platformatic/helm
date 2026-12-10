@@ -1,6 +1,10 @@
 {{- define "deployment.icc" }}
 {{- $ := index . 0 }}
 
+{{- include "service.icc.sso.validate" $ }}
+{{- $sso := $.Values.services.icc.sso | default (dict) }}
+{{- $ssoEnabled := dig "enable" false $sso }}
+
 {{- with index . 1 }}
 {{ $target_port := 3042 }}
 apiVersion: apps/v1
@@ -184,6 +188,10 @@ spec:
                 {{- $login_methods = append $login_methods $k}}
               {{- end }}
             {{- end }}
+            {{- /* SSO is the only login method when it is enabled */}}
+            {{- if $ssoEnabled }}
+              {{- $login_methods = list "sso" }}
+            {{- end }}
             - name: VITE_SUPPORTED_LOGINS
               value: {{ join "," $login_methods }}
 
@@ -245,6 +253,59 @@ spec:
                 secretKeyRef:
                   name: icc-google-oauth
                   key: valid_emails
+            {{- end }}
+
+            # Single sign-on (OIDC)
+            - name: PLT_SSO_ENABLED
+              value: '{{ $ssoEnabled | toString }}'
+            {{- if $ssoEnabled }}
+            - name: PLT_SSO_CONNECTION_ID
+              value: {{ $sso.connection_id | toString | quote }}
+            - name: PLT_SSO_ISSUER
+              value: {{ $sso.issuer | toString | quote }}
+            - name: PLT_SSO_OIDC_CLIENT_ID
+              value: {{ $sso.client_id | toString | quote }}
+            {{- if $sso.client_secret }}
+            - name: PLT_SSO_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: icc-sso
+                  key: client_secret
+            {{- end }}
+            {{- with $sso.scopes }}
+            - name: PLT_SSO_OIDC_SCOPES
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- with $sso.token_auth_method }}
+            - name: PLT_SSO_OIDC_TOKEN_AUTH_METHOD
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- with $sso.discovery_url }}
+            - name: PLT_SSO_OIDC_DISCOVERY_URL
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- with $sso.username_claim }}
+            - name: PLT_SSO_USERNAME_CLAIM
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- with $sso.email_claim }}
+            - name: PLT_SSO_EMAIL_CLAIM
+              value: {{ . | toString | quote }}
+            {{- end }}
+            - name: PLT_SSO_REQUIRE_VERIFIED_EMAIL
+              value: '{{ ne (dig "require_verified_email" true $sso | toString) "false" | toString }}'
+            {{- with $sso.super_admin_emails }}
+            - name: PLT_SSO_SUPER_ADMIN_EMAILS
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- with $sso.super_admin_ids }}
+            - name: PLT_SSO_SUPER_ADMIN_IDS
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- with dig "correlation" "login_claim" "" $sso }}
+            - name: PLT_SSO_CORRELATION_LOGIN_CLAIM
+              value: {{ . | toString | quote }}
+            {{- end }}
             {{- end }}
 
             - name: PLT_ICC_SESSION_SECRET
