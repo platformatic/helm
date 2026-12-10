@@ -194,5 +194,21 @@ installed. See README-ENTERPRISE.md.
 {{- if and (not $requireVerifiedEmail) (dig "super_admin_emails" "" $sso) -}}
 {{- fail "services.icc.sso.super_admin_emails needs verified emails: name the first super-admin with super_admin_ids instead" -}}
 {{- end -}}
+
+{{- $membershipSource := dig "membership_source" "none" $sso | toString -}}
+{{- if not (has $membershipSource (list "none" "claims")) -}}
+{{- fail (printf "services.icc.sso.membership_source must be one of none, claims (got %q)" $membershipSource) -}}
+{{- end -}}
+{{- $groupsClaimMissing := dig "groups_claim_missing" "refuse" $sso | toString -}}
+{{- if not (has $groupsClaimMissing (list "refuse" "empty")) -}}
+{{- fail (printf "services.icc.sso.groups_claim_missing must be one of refuse, empty (got %q)" $groupsClaimMissing) -}}
+{{- end -}}
+{{- $provisioning := dig "provisioning" "invite-only" $sso | toString -}}
+{{- if not (has $provisioning (list "invite-only" "mapped-groups")) -}}
+{{- fail (printf "services.icc.sso.provisioning must be one of invite-only, mapped-groups (got %q)" $provisioning) -}}
+{{- end -}}
+{{- if and (eq $provisioning "mapped-groups") (ne $membershipSource "claims") -}}
+{{- fail "services.icc.sso.provisioning mapped-groups needs membership_source claims" -}}
+{{- end -}}
 {{- end -}}
 {{- end }}

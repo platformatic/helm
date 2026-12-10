@@ -306,6 +306,18 @@ spec:
             - name: PLT_SSO_CORRELATION_LOGIN_CLAIM
               value: {{ . | toString | quote }}
             {{- end }}
+            - name: PLT_SSO_MEMBERSHIP_SOURCE
+              value: {{ dig "membership_source" "none" $sso | toString | quote }}
+            {{- with $sso.groups_claim }}
+            - name: PLT_SSO_GROUPS_CLAIM
+              value: {{ . | toString | quote }}
+            {{- end }}
+            {{- with $sso.groups_claim_missing }}
+            - name: PLT_SSO_GROUPS_CLAIM_MISSING
+              value: {{ . | toString | quote }}
+            {{- end }}
+            - name: PLT_SSO_PROVISIONING
+              value: {{ dig "provisioning" "invite-only" $sso | toString | quote }}
             {{- end }}
 
             - name: PLT_ICC_SESSION_SECRET

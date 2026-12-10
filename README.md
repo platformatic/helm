@@ -176,12 +176,19 @@ covers the provider requirements and the Entra ID setup.
 | `services.icc.sso.super_admin_emails` | First super-admins, by verified email, comma separated | "" | No |
 | `services.icc.sso.super_admin_ids` | First super-admins, by the value of `correlation.login_claim`, comma separated | "" | No |
 | `services.icc.sso.correlation.login_claim` | The claim `super_admin_ids` is matched against. Use `oid` on Entra ID | sub | No |
+| `services.icc.sso.membership_source` | `claims` maps provider groups to team roles, edited in ICC under Settings > SSO groups | none | No |
+| `services.icc.sso.groups_claim` | Claim with the groups: `groups`, `roles`, or a nested path such as `realm_access.roles` | groups | No |
+| `services.icc.sso.groups_claim_missing` | `empty` treats a missing groups claim as no groups; `refuse` refuses the login | refuse | No |
+| `services.icc.sso.provisioning` | `mapped-groups` creates the account of a person in a mapped group at the first login; `invite-only` needs an invitation | invite-only | No |
 
 With `sso.enable`, the chart refuses to render when a required value is
 missing, the issuer or discovery URL is not `https`, the issuer is a
 multi-tenant Entra endpoint (`common`, `organizations`, `consumers`), or the
 email settings cannot be verified (`email_claim` other than `email` with
-verification on, or `super_admin_emails` with verification off).
+verification on, or `super_admin_emails` with verification off), or
+`provisioning` is `mapped-groups` while `membership_source` is not `claims`.
+The ICC documentation (`docs/oidc-login.md`, "Groups") covers group
+mappings and the groups claim of each provider.
 
 #### Notifications
 
