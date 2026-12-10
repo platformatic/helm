@@ -178,7 +178,7 @@ covers the provider requirements and the Entra ID setup.
 | `services.icc.sso.correlation.login_claim` | The claim `super_admin_ids` is matched against. Use `oid` on Entra ID | sub | No |
 | `services.icc.sso.membership_source` | `claims` maps provider groups to team roles, edited in ICC under Settings > SSO groups | none | No |
 | `services.icc.sso.groups_claim` | Claim with the groups: `groups`, `roles`, or a nested path such as `realm_access.roles` | groups | No |
-| `services.icc.sso.groups_claim_missing` | `empty` treats a missing groups claim as no groups; `refuse` refuses the login | refuse | No |
+| `services.icc.sso.groups_claim_missing` | `empty` treats a missing groups claim as no groups, as Entra ID and Keycloak leave it out for a person in no group; `refuse` refuses the login | empty | No |
 | `services.icc.sso.provisioning` | `mapped-groups` creates the account of a person in a mapped group at the first login; `invite-only` needs an invitation | invite-only | No |
 
 With `sso.enable`, the chart refuses to render when a required value is

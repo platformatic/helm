@@ -199,7 +199,7 @@ installed. See README-ENTERPRISE.md.
 {{- if not (has $membershipSource (list "none" "claims")) -}}
 {{- fail (printf "services.icc.sso.membership_source must be one of none, claims (got %q)" $membershipSource) -}}
 {{- end -}}
-{{- $groupsClaimMissing := dig "groups_claim_missing" "refuse" $sso | toString -}}
+{{- $groupsClaimMissing := dig "groups_claim_missing" "empty" $sso | toString -}}
 {{- if not (has $groupsClaimMissing (list "refuse" "empty")) -}}
 {{- fail (printf "services.icc.sso.groups_claim_missing must be one of refuse, empty (got %q)" $groupsClaimMissing) -}}
 {{- end -}}
