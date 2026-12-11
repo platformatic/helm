@@ -119,4 +119,29 @@ expect_failure 'services.icc.sso.super_admin_emails needs verified emails' \
   "${oidc_values[@]}" --set services.icc.sso.require_verified_email=false \
   --set-string services.icc.sso.super_admin_emails=admin@example.com
 
+# Groups: off by default, rendered when set
+manifest=$(render "${oidc_values[@]}")
+expect_env "$manifest" PLT_SSO_MEMBERSHIP_SOURCE none
+expect_env "$manifest" PLT_SSO_PROVISIONING invite-only
+[[ "$manifest" != *PLT_SSO_GROUPS_CLAIM* ]] || fail 'groups claim rendered without being set'
+
+manifest=$(render "${oidc_values[@]}" \
+  --set-string services.icc.sso.membership_source=claims \
+  --set-string services.icc.sso.groups_claim=realm_access.roles \
+  --set-string services.icc.sso.groups_claim_missing=empty \
+  --set-string services.icc.sso.provisioning=mapped-groups)
+expect_env "$manifest" PLT_SSO_MEMBERSHIP_SOURCE claims
+expect_env "$manifest" PLT_SSO_GROUPS_CLAIM realm_access.roles
+expect_env "$manifest" PLT_SSO_GROUPS_CLAIM_MISSING empty
+expect_env "$manifest" PLT_SSO_PROVISIONING mapped-groups
+
+expect_failure 'services.icc.sso.membership_source must be one of none, claims' \
+  "${oidc_values[@]}" --set-string services.icc.sso.membership_source=scim
+expect_failure 'services.icc.sso.groups_claim_missing must be one of refuse, empty' \
+  "${oidc_values[@]}" --set-string services.icc.sso.groups_claim_missing=ignore
+expect_failure 'services.icc.sso.provisioning must be one of invite-only, mapped-groups' \
+  "${oidc_values[@]}" --set-string services.icc.sso.provisioning=everyone
+expect_failure 'services.icc.sso.provisioning mapped-groups needs membership_source claims' \
+  "${oidc_values[@]}" --set-string services.icc.sso.provisioning=mapped-groups
+
 echo 'SSO tests passed'

@@ -172,6 +172,10 @@ services:
       #super_admin_ids: ""                   # Comma separated, values of correlation.login_claim
       #correlation:
       #  login_claim: ""                     # Claim super_admin_ids is matched against. Default sub, oid on Entra ID
+      #membership_source: none               # none | claims. claims maps provider groups to team roles (Settings > SSO groups)
+      #groups_claim: "groups"                # Claim with the groups: groups, roles, or a nested path such as realm_access.roles
+      #groups_claim_missing: empty           # empty | refuse. empty treats a missing claim as no groups (Entra ID, Keycloak)
+      #provisioning: invite-only             # invite-only | mapped-groups. mapped-groups creates accounts for people in a mapped group
 
     # The URL that ICC will be accessed from
     # Some examples:
